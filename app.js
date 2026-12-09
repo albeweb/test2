@@ -2,136 +2,24 @@
   "use strict";
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-  const state = new Map();
-  const drawer = $("#cart-drawer");
-  const backdrop = $("#drawer-backdrop");
-  const toast = $("#toast");
+  const cart = new Map(), drawer = $("#cart-drawer"), backdrop = $("#drawer-backdrop"), searchPanel = $("#search-panel"), toast = $("#toast");
   let toastTimer;
-
   $("#year").textContent = new Date().getFullYear();
-
-  const showToast = (message) => {
-    toast.textContent = message;
-    toast.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
-  };
-
-  function openCart() {
-    drawer.hidden = false;
-    backdrop.hidden = false;
-    document.body.style.overflow = "hidden";
-    $("#cart-close").focus();
-  }
-  function closeCart() {
-    drawer.hidden = true;
-    backdrop.hidden = true;
-    document.body.style.overflow = "";
-    $("#cart-open").focus();
-  }
-
-  $("#cart-open").addEventListener("click", openCart);
-  $("#cart-close").addEventListener("click", closeCart);
-  backdrop.addEventListener("click", closeCart);
-  document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && !drawer.hidden) closeCart();
-  });
-
-  function renderCart() {
-    const items = [...state.values()];
-    const count = items.reduce((sum, item) => sum + item.qty, 0);
-    const total = items.reduce((sum, item) => sum + item.price * item.qty, 0);
-    $("#cart-count").textContent = count;
-    $("#drawer-count").textContent = `(${count})`;
-    $("#cart-subtotal").textContent = `$${total.toFixed(2)}`;
-    const container = $("#cart-items");
-    container.replaceChildren();
-
-    if (!items.length) {
-      const empty = document.createElement("p");
-      empty.className = "empty-cart";
-      empty.textContent = "Your bag is looking lovely and empty.";
-      container.append(empty);
-      return;
-    }
-
-    items.forEach(item => {
-      const row = document.createElement("div");
-      row.className = "cart-line";
-      const details = document.createElement("div");
-      const title = document.createElement("h3");
-      title.textContent = item.name;
-      const price = document.createElement("p");
-      price.textContent = `$${item.price.toFixed(2)} each`;
-      const remove = document.createElement("button");
-      remove.type = "button";
-      remove.textContent = "Remove";
-      remove.addEventListener("click", () => { state.delete(item.id); renderCart(); });
-      details.append(title, price, remove);
-
-      const right = document.createElement("div");
-      right.className = "line-right";
-      const lineTotal = document.createElement("strong");
-      lineTotal.textContent = `$${(item.price * item.qty).toFixed(2)}`;
-      const quantity = document.createElement("div");
-      quantity.className = "quantity";
-      const minus = document.createElement("button");
-      minus.type = "button"; minus.setAttribute("aria-label", `Remove one ${item.name}`); minus.textContent = "−";
-      minus.addEventListener("click", () => {
-        if (item.qty <= 1) state.delete(item.id);
-        else item.qty -= 1;
-        renderCart();
-      });
-      const qty = document.createElement("span"); qty.textContent = item.qty;
-      const plus = document.createElement("button");
-      plus.type = "button"; plus.setAttribute("aria-label", `Add one ${item.name}`); plus.textContent = "+";
-      plus.addEventListener("click", () => { item.qty += 1; renderCart(); });
-      quantity.append(minus, qty, plus);
-      right.append(lineTotal, quantity);
-      row.append(details, right);
-      container.append(row);
-    });
-  }
-
-  $$(".add-button").forEach(button => {
-    button.addEventListener("click", () => {
-      const id = button.dataset.add;
-      const existing = state.get(id);
-      if (existing) existing.qty += 1;
-      else state.set(id, {
-        id,
-        name: button.dataset.name,
-        price: Number(button.dataset.price),
-        qty: 1
-      });
-      renderCart();
-      showToast(`${button.dataset.name} added to your bag`);
-    });
-  });
-
-  $("#checkout-button").addEventListener("click", () => {
-    showToast("Demo storefront: connect Shopify checkout to accept orders.");
-  });
-
-  const menuToggle = $(".menu-toggle");
-  const mobileMenu = $("#mobile-menu");
-  menuToggle.addEventListener("click", () => {
-    const opening = mobileMenu.hidden;
-    mobileMenu.hidden = !opening;
-    menuToggle.setAttribute("aria-expanded", String(opening));
-    menuToggle.setAttribute("aria-label", opening ? "Close menu" : "Open menu");
-  });
-  $$("#mobile-menu a").forEach(link => link.addEventListener("click", () => {
-    mobileMenu.hidden = true;
-    menuToggle.setAttribute("aria-expanded", "false");
-    menuToggle.setAttribute("aria-label", "Open menu");
-  }));
-
-  $("#newsletter-form").addEventListener("submit", event => {
-    event.preventDefault();
-    $("#form-message").textContent = "Thanks — connect your email platform to collect signups.";
-    $("#email").value = "";
-  });
-
+  function notify(message){toast.textContent=message;toast.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),2100)}
+  function openCart(){searchPanel.hidden=true;drawer.hidden=false;backdrop.hidden=false;document.body.style.overflow="hidden";$("#cart-close").focus()}
+  function closeCart(){drawer.hidden=true;backdrop.hidden=true;document.body.style.overflow="";$("#cart-open").focus()}
+  function closeMobileMenu(){const menu=$("#mobile-menu"),toggle=$("#menu-toggle");menu.hidden=true;toggle.setAttribute("aria-expanded","false");toggle.setAttribute("aria-label","Open menu")}
+  function openSearch(){closeMobileMenu();if(!drawer.hidden){drawer.hidden=true;backdrop.hidden=true;document.body.style.overflow=""}searchPanel.hidden=false;$("#search-input").focus()}
+  $("#cart-open").addEventListener("click",openCart);$("#cart-close").addEventListener("click",closeCart);backdrop.addEventListener("click",closeCart);$("#search-open").addEventListener("click",openSearch);$("#search-close").addEventListener("click",()=>searchPanel.hidden=true);
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!drawer.hidden)closeCart();searchPanel.hidden=true;closeMobileMenu()}});
+  function renderCart(){const items=[...cart.values()],count=items.reduce((s,i)=>s+i.qty,0),total=items.reduce((s,i)=>s+i.price*i.qty,0);$("#cart-count").textContent=count;$("#drawer-count").textContent=`(${count})`;$("#cart-subtotal").textContent=`$${total.toFixed(2)}`;const container=$("#cart-items");container.replaceChildren();if(!items.length){const p=document.createElement("p");p.className="empty-cart";p.textContent="Your bag is currently empty.";container.append(p);return}items.forEach(item=>{const row=document.createElement("div");row.className="cart-line";const details=document.createElement("div"),title=document.createElement("h3"),price=document.createElement("p"),remove=document.createElement("button");title.textContent=item.name;price.textContent=`$${item.price.toFixed(2)} each`;remove.type="button";remove.textContent="Remove";remove.addEventListener("click",()=>{cart.delete(item.id);renderCart()});details.append(title,price,remove);const right=document.createElement("div");right.className="line-right";const lineTotal=document.createElement("strong");lineTotal.textContent=`$${(item.price*item.qty).toFixed(2)}`;const quantity=document.createElement("div");quantity.className="quantity";const minus=document.createElement("button");minus.type="button";minus.setAttribute("aria-label",`Remove one ${item.name}`);minus.textContent="−";minus.addEventListener("click",()=>{if(item.qty<=1)cart.delete(item.id);else item.qty--;renderCart()});const qty=document.createElement("span");qty.textContent=item.qty;const plus=document.createElement("button");plus.type="button";plus.setAttribute("aria-label",`Add one ${item.name}`);plus.textContent="+";plus.addEventListener("click",()=>{item.qty++;renderCart()});quantity.append(minus,qty,plus);right.append(lineTotal,quantity);row.append(details,right);container.append(row)})}
+  $$(".quick-add").forEach(button=>button.addEventListener("click",()=>{const id=button.dataset.add,existing=cart.get(id);if(existing)existing.qty++;else cart.set(id,{id,name:button.dataset.name,price:Number(button.dataset.price),qty:1});renderCart();notify(`${button.dataset.name} added to your bag`)}));
+  $("#checkout-button").addEventListener("click",()=>notify("Demo only — connect Shopify checkout before launch."));
+  const menuToggle=$("#menu-toggle"),mobileMenu=$("#mobile-menu");menuToggle.addEventListener("click",()=>{const opening=mobileMenu.hidden;mobileMenu.hidden=!opening;menuToggle.setAttribute("aria-expanded",String(opening));menuToggle.setAttribute("aria-label",opening?"Close menu":"Open menu")});$$("#mobile-menu a").forEach(link=>link.addEventListener("click",closeMobileMenu));
+  function applyFilter(filter){const labels={all:"A few daily favourites, picked for you.",skin:"Everyday care for your skin.",lip:"Little favourites for lips and cheeks.",sets:"Thoughtful sets for your daily ritual.","on-the-go":"Your routine, ready to go.",new:"Fresh additions to the everyday edit."};$$(".product-card").forEach(card=>{card.hidden=filter!=="all"&&!card.dataset.category.split(/\s+/).includes(filter)});$$(".category-link").forEach(link=>{const active=link.dataset.filter===filter;link.classList.toggle("is-current",active);if(active)link.setAttribute("aria-current","true");else link.removeAttribute("aria-current")});$("#filter-note").textContent=labels[filter]||"Browse the collection."}
+  $$(".category-link").forEach(link=>link.addEventListener("click",e=>{e.preventDefault();$("#search-input").value="";$("#search-results").textContent="";applyFilter(link.dataset.filter);$("#shop").scrollIntoView({behavior:"smooth",block:"start"})}));
+  $$("[data-filter-link]").forEach(link=>link.addEventListener("click",()=>applyFilter(link.dataset.filterLink)));
+  $("#search-input").addEventListener("input",e=>{const query=e.target.value.trim().toLowerCase();let matches=0;$$(".product-card").forEach(card=>{const searchable=`${card.dataset.search} ${card.innerText}`.toLowerCase(),show=!query||searchable.includes(query);card.hidden=!show;if(show)matches++});$("#search-results").textContent=query?(matches?`${matches} matching product${matches===1?"":"s"} found.`:"No products found. Try another search."):"";if(query){$$(".category-link").forEach(link=>{link.classList.remove("is-current");link.removeAttribute("aria-current")})}else applyFilter("all")});
+  $("#newsletter-form").addEventListener("submit",e=>{e.preventDefault();$("#form-message").textContent="Thanks for your interest — connect an email platform to collect signups.";$("#email").value=""});
   renderCart();
 })();
