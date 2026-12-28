@@ -1,0 +1,126 @@
+# ================================================================
+# robots.txt для https://albe.su
+# Обновлено: 13 декабря 2026
+# ================================================================
+
+User-agent: *
+Allow: /
+Disallow: /404.html
+Disallow: /404
+Disallow: /header.html
+Disallow: /header
+Disallow: /footer.html
+Disallow: /footer
+Disallow: /index.html
+Disallow: /demo/
+Disallow: /*utm_
+Disallow: /*fbclid
+Disallow: /*gclid
+Disallow: /*yclid
+Disallow: /*?from=
+Disallow: /*&from=
+Disallow: /*_openstat
+Disallow: /*erid
+
+User-agent: Yandex
+Allow: /
+Disallow: /404.html
+Disallow: /404
+Disallow: /header.html
+Disallow: /header
+Disallow: /footer.html
+Disallow: /footer
+Disallow: /index.html
+Disallow: /demo/
+Disallow: /*utm_
+Disallow: /*fbclid
+Disallow: /*gclid
+Disallow: /*yclid
+Disallow: /*?from=
+Disallow: /*&from=
+Disallow: /*_openstat
+Disallow: /*erid
+Clean-param: utm_source&utm_medium&utm_campaign&utm_term&utm_content&fbclid&gclid&yclid&from&_openstat&erid
+
+User-agent: Googlebot
+Allow: /
+Disallow: /404.html
+Disallow: /404
+Disallow: /header.html
+Disallow: /header
+Disallow: /footer.html
+Disallow: /footer
+Disallow: /index.html
+Disallow: /demo/
+Disallow: /*utm_
+Disallow: /*fbclid
+Disallow: /*gclid
+Disallow: /*yclid
+Disallow: /*?from=
+Disallow: /*&from=
+Disallow: /*_openstat
+Disallow: /*erid
+
+User-agent: Googlebot-Image
+Allow: /
+
+User-agent: YandexImages
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+Disallow: /404.html
+Disallow: /404
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /404.html
+Disallow: /404
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /404.html
+Disallow: /404
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /404.html
+Disallow: /404
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: AhrefsBot
+Crawl-delay: 10
+
+User-agent: SemrushBot
+Crawl-delay: 10
+
+User-agent: MJ12bot
+Crawl-delay: 15
+
+User-agent: DotBot
+Crawl-delay: 15
+
+User-agent: PetalBot
+Crawl-delay: 5
+
+User-agent: DataForSeoBot
+Crawl-delay: 15
+
+User-agent: BLEXBot
+Crawl-delay: 15
+
+User-agent: Bytespider
+Disallow: /
+
+User-agent: ImagesiftBot
+Disallow: /
+
+User-agent: ZoominfoBot
+Disallow: /
+
+Sitemap: https://albe.su/sitemap.xml
